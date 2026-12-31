@@ -1,0 +1,14 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+.ipynb_checkpoints/
+
+# Raw audio datasets (keep folder structure documented in README)
+data/raw/
+
+# Temporary archives & unused INT8 export
+checkpoints/plc_int8.onnx
