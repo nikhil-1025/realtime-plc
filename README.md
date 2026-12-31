@@ -1,21 +1,19 @@
-🎙️ Real-Time Causal Audio Packet Loss Concealment (10ms Streaming)
+#                       ***Real-Time Causal Audio Packet Loss Concealment (10ms Streaming)***
 
 
 
 
 A lightweight, codec-agnostic Hybrid Neural-DSP Packet Loss Concealment (PLC) engine designed for ultra-low-latency VoIP, contact center, and real-time voice AI pipelines. Combines strict causal 1D convolutions, a stateful unidirectional GRU, a 2.0 ms causal ring buffer, Sample-and-Hold packet carry, and Overlap-Add (OLA) boundary smoothing—exported to a 56.8 KB fused ONNX model running at 0.765 ms per 10 ms frame (RTF = 0.0765) on a single CPU thread.
 
-📌 Problem Statement
+## **Problem Statement**
 
 In real-time VoIP and cellular voice calls, network congestion causes burst packet drops (10 ms–100 ms) that create harsh robotic stuttering and hurt downstream Automatic Speech Recognition (ASR) accuracy. Traditional DSP methods (like zero-filling or simple waveform repetition) sound metallic during multi-packet bursts, while heavy non-causal deep neural networks introduce unacceptable future look-ahead latency (> 40 ms) and high CPU overhead.
 This system solves both problems simultaneously by combining strictly causal neural synthesis (0.0 future look-ahead) with click-free DSP boundary cross-fading inside a sub-millisecond ONNX Runtime footprint.
 
-🏗️ System Architecture
+## **System Architecture**
 
 The engine processes incoming 10 ms wideband PCM packets (160 samples @ 16 kHz) alongside the jitter buffer's binary packet-arrival flag and a 2.0 ms (32-sample) past-only causal ring buffer:
-Hide Code
-Download diagram SVG
-ASCII
+```text
    [Incoming 10ms VoIP Packet (160 samples @ 16kHz) + Jitter Buffer Mask]
                                      │
                                      ▼
@@ -40,9 +38,9 @@ ASCII
                                      │
                                      ▼
                     [Click-Free 10ms Reconstructed Audio]
-Use code with caution.
+```
 
-✨ Key Engineering Highlights
+## **Key Engineering Highlights**
 
 • Strict Sub-10 ms Algorithmic Latency: Processes 16 kHz wideband PCM audio in 10 ms frames (160 samples) with zero future look-ahead (0.0000 future sample leakage verified via automated causality gate).
 • Packet-Aware 2-Channel Streaming Input: Feeds both the incoming audio waveform with Sample-and-Hold carry (Ch0) and the jitter buffer's binary packet arrival flag (Ch1), keeping natural speech pauses silent while extrapolating dropped bursts without dead-zero encoder collapse.
@@ -50,25 +48,28 @@ Use code with caution.
 • Perceptual + Gap-Focused Training Objective: Trained on speaker-disjoint LibriSpeech splits under Gilbert-Elliott burst packet loss using Time-Domain L1 + Multi-Resolution STFT Loss (256, 512, 1024 FFT windows) combined with dropped-gap L1 and RMS energy matching penalties.
 • Edge-Optimized ONNX Deployment: Exported with explicit streaming state I/O (audio_frame, hidden_in → reconstructed_frame, hidden_out) and ORT_ENABLE_ALL operator fusion—fitting completely inside CPU L1/L2 cache (56.8 KB).
 
-📊 Real-Time Edge & Speech Quality Benchmarks (Unseen Test Speakers)
+## **Real-Time Edge & Speech Quality Benchmarks (Unseen Test Speakers)**
 
-Metric	                           Score
-Model Footprint (ONNX FP32 Fused)	56.8 KB (Fits completely inside CPU L1/L2 cache)
-Single-Thread CPU Frame Latency  	0.765 ms per 10 ms frame (>92% latency budget free)
-Real-Time Factor (RTF)           	0.0765 (13.1× faster than real time)
-Future Look-Ahead Leakage          	0.0000 (Mathematically verified strict causality)
-
-
-Speech Quality Comparison (~25% Burst Packet Loss)
+| Metric | Measured Score | Engineering Significance |
+| :--- | :---: | :--- |
+| **Model Footprint (ONNX FP32 Fused)** | **`56.8 KB`** | Fits completely inside CPU L1/L2 cache |
+| **Single-Thread CPU Frame Latency** | **`0.765 ms`** | Leaves `>92%` of the `10 ms` packet budget free |
+| **Real-Time Factor (RTF)** | **`0.0765`** | `13.1×` faster than real time (`RTF < 1.0` required) |
+| **Future Look-Ahead Leakage** | **`0.0000`** | Mathematically verified strict causality |
 
 
-System	                  STOI ↑	SI-SDR (dB) ↑	RTF ↓
-Degrade (Zero-Fill)  	   0.750	   4.21 dB     	—
-CAUSAL_PLCNet (ONNX FP32)	0.803 	4.15 dB     	0.0765
 
 
-📂 Repository Structure
+## **Speech Quality Comparison (~25% Burst Packet Loss)**
 
+| System | STOI ↑ | SI-SDR (dB) ↑ | RTF ↓ |
+| :--- | :---: | :---: | :---: |
+| Degrade (Zero-Fill) | `0.750` | `4.21 dB` | — |
+| **CAUSAL_PLCNet (ONNX FP32)** | **`0.803`** *(+0.053)* | **`4.15 dB`** | **`0.0765`** |
+
+
+## **Repository Structure**
+```text
 RealTime-PLC/
 ├── data/
 │   ├── raw/
@@ -88,9 +89,9 @@ RealTime-PLC/
 ├── export_eval.py              # Stateful ONNX export, causal ring-buffer streaming & STOI/SI-SDR/RTF benchmarks
 ├── app.py                      # Interactive Streamlit demo with live spectrograms & audio comparison
 └── requirements.txt            # Python dependencies
+```
 
-
-🚀 Quickstart & Local Setup
+## **Quickstart & Local Setup**
 
 
 Option A: Run the Interactive Demo Immediately (Pre-Trained ONNX Included)
@@ -129,13 +130,13 @@ python export_eval.py
 python -m streamlit run app.py
 ```
 
-🛠️ Tech Stack
+## **Tech Stack**
 
 • Deep Learning & Audio DSP: PyTorch, Torchaudio, TorchMetrics, SciPy, SoundFile
 • Edge Deployment & Quantization: ONNX, ONNX Runtime (CPUExecutionProvider + ORT_ENABLE_ALL)
 • Visualization & UI: Streamlit, Matplotlib, NumPy, tqdm
 
-🔮 Future Enhancements
+## **Future Enhancements**
 
 • Port the stateful ONNX inference pipeline to a C++ WebRTC NetEQ / AudioWorklet plugin for zero-overhead integration into live VoIP engines.
 • Extend training to 48 kHz fullband speech and background-noisy call-center environments.
