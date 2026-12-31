@@ -42,11 +42,11 @@ The engine processes incoming 10 ms wideband PCM packets (160 samples @ 16 kHz) 
 
 ## **Key Engineering Highlights**
 
-• Strict Sub-10 ms Algorithmic Latency: Processes 16 kHz wideband PCM audio in 10 ms frames (160 samples) with zero future look-ahead (0.0000 future sample leakage verified via automated causality gate).
-• Packet-Aware 2-Channel Streaming Input: Feeds both the incoming audio waveform with Sample-and-Hold carry (Ch0) and the jitter buffer's binary packet arrival flag (Ch1), keeping natural speech pauses silent while extrapolating dropped bursts without dead-zero encoder collapse.
-• Hybrid Neural-DSP Boundary Smoothing: Keeps received packets 100% untouched, applies comfort-gain scaling on concealed frames, and blends packet transitions with a 0.5 ms (8-sample) raised-cosine Overlap-Add (OLA) cross-fade to eliminate phase clicks.
-• Perceptual + Gap-Focused Training Objective: Trained on speaker-disjoint LibriSpeech splits under Gilbert-Elliott burst packet loss using Time-Domain L1 + Multi-Resolution STFT Loss (256, 512, 1024 FFT windows) combined with dropped-gap L1 and RMS energy matching penalties.
-• Edge-Optimized ONNX Deployment: Exported with explicit streaming state I/O (audio_frame, hidden_in → reconstructed_frame, hidden_out) and ORT_ENABLE_ALL operator fusion—fitting completely inside CPU L1/L2 cache (56.8 KB).
+* • Strict Sub-10 ms Algorithmic Latency: Processes 16 kHz wideband PCM audio in 10 ms frames (160 samples) with zero future look-ahead (0.0000 future sample leakage verified via automated causality gate).
+* • Packet-Aware 2-Channel Streaming Input: Feeds both the incoming audio waveform with Sample-and-Hold carry (Ch0) and the jitter buffer's binary packet arrival flag (Ch1), keeping natural speech pauses silent while extrapolating dropped bursts without dead-zero encoder collapse.
+* • Hybrid Neural-DSP Boundary Smoothing: Keeps received packets 100% untouched, applies comfort-gain scaling on concealed frames, and blends packet transitions with a 0.5 ms (8-sample) raised-cosine Overlap-Add (OLA) cross-fade to eliminate phase clicks.
+* • Perceptual + Gap-Focused Training Objective: Trained on speaker-disjoint LibriSpeech splits under Gilbert-Elliott burst packet loss using Time-Domain L1 + Multi-Resolution STFT Loss (256, 512, 1024 FFT windows) combined with dropped-gap L1 and RMS energy matching penalties.
+* • Edge-Optimized ONNX Deployment: Exported with explicit streaming state I/O (audio_frame, hidden_in → reconstructed_frame, hidden_out) and ORT_ENABLE_ALL operator fusion—fitting completely inside CPU L1/L2 cache (56.8 KB).
 
 ## **Real-Time Edge & Speech Quality Benchmarks (Unseen Test Speakers)**
 
@@ -132,11 +132,11 @@ python -m streamlit run app.py
 
 ## **Tech Stack**
 
-• Deep Learning & Audio DSP: PyTorch, Torchaudio, TorchMetrics, SciPy, SoundFile
-• Edge Deployment & Quantization: ONNX, ONNX Runtime (CPUExecutionProvider + ORT_ENABLE_ALL)
-• Visualization & UI: Streamlit, Matplotlib, NumPy, tqdm
+* • Deep Learning & Audio DSP: PyTorch, Torchaudio, TorchMetrics, SciPy, SoundFile
+* • Edge Deployment & Quantization: ONNX, ONNX Runtime (CPUExecutionProvider + ORT_ENABLE_ALL)
+* • Visualization & UI: Streamlit, Matplotlib, NumPy, tqdm
 
 ## **Future Enhancements**
 
-• Port the stateful ONNX inference pipeline to a C++ WebRTC NetEQ / AudioWorklet plugin for zero-overhead integration into live VoIP engines.
-• Extend training to 48 kHz fullband speech and background-noisy call-center environments.
+* • Port the stateful ONNX inference pipeline to a C++ WebRTC NetEQ / AudioWorklet plugin for zero-overhead integration into live VoIP engines.
+* • Extend training to 48 kHz fullband speech and background-noisy call-center environments.
