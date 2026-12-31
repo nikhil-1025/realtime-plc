@@ -98,8 +98,8 @@ RealTime-PLC/
 
 Since the fused **`checkpoints/plc_fp32.onnx` (`56.8 KB`)** model is included in this repository, you can launch the **Streamlit** app right away and upload any **`.wav`** or **`.flac`** speech file:
 ```bash
-git clone https://github.com/nikhil-1025/realtimt-plc.git
-cd realtimt-plc
+git clone https://github.com/nikhil-1025/realtime-plc.git
+cd realtime-plc
 pip install -r requirements.txt
 streamlit run app.py
 ```
