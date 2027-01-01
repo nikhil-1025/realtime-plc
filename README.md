@@ -64,7 +64,7 @@ The engine processes incoming **`10 ms` wideband PCM packets (`160 samples @ 16 
 
 | System | STOI ↑ | SI-SDR (dB) ↑ | RTF ↓ |
 | :--- | :---: | :---: | :---: |
-| Degrade (Zero-Fill) | `0.750` | `4.21 dB` | — |
+| **Degrade (Zero-Fill)** | **`0.750`** | **`4.21 dB`** | — |
 | **CAUSAL_PLCNet (ONNX FP32)** | **`0.803`** *(+0.053)* | **`4.15 dB`** | **`0.0765`** |
 
 
